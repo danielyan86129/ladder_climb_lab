@@ -1,0 +1,133 @@
+# Ladder Climb Lab Run Details
+
+This file contains operational details for local runs. The top-level README keeps only the high-level experiment narrative.
+
+## Current Active Run
+
+Current run name:
+
+```text
+genlad_forwardtarget_bodycontact050_from6650
+```
+
+Key changes in this run:
+
+- added `body_forward_to_target` reward so the body forward axis points toward the top target;
+- changed body contact from instant failure to sustained-contact termination after `0.50s`;
+- kept body/base/low-base contact diagnostics as metrics.
+
+Early metrics improved, but later training regressed toward low curriculum levels and zero success. This suggests the body-contact termination may be too punitive for messy but useful ladder contact.
+
+## Common Commands
+
+Run commands from:
+
+```powershell
+cd C:\Users\yajie\robot_climb_ladder_issac\ladder_climb_lab
+```
+
+Use the Isaac Lab Python environment:
+
+```powershell
+C:\Users\yajie\env_isaaclab\Scripts\python.exe
+```
+
+### List Tasks
+
+```powershell
+C:\Users\yajie\env_isaaclab\Scripts\python.exe .\scripts\list_envs.py
+```
+
+### Train Generated-Ladder Teacher
+
+The stage name still uses `paper-teacher-generated-ladder` for compatibility with the scripts; it means the **Robust Ladder Climbing with a Quadrupedal Robot** teacher setup.
+
+```powershell
+.\scripts\train_ladder_mob_stage.ps1 `
+  -Stage paper-teacher-generated-ladder `
+  -RunName genlad_experiment_name `
+  -Checkpoint "C:\path\to\checkpoint.pt" `
+  -MaxIterations 15000 `
+  -NumEnvs 4096 `
+  -NoVideo
+```
+
+### Play a Checkpoint in UI
+
+```powershell
+.\scripts\play_ladder_mob_checkpoint.ps1 `
+  -Stage paper-teacher-generated-ladder `
+  -Checkpoint "C:\path\to\model.pt" `
+  -NumEnvs 1 `
+  -Viz kit `
+  -DebugHeightScan
+```
+
+### Record Eval Video and Frames
+
+```powershell
+.\scripts\play_ladder_mob_checkpoint.ps1 `
+  -Stage paper-teacher-generated-ladder `
+  -Checkpoint "C:\path\to\model.pt" `
+  -VideoLength 300 `
+  -NumEnvs 1 `
+  -Viz none `
+  -FrameRunName eval_name `
+  -FrameCount 6 `
+  -DebugHeightScan
+```
+
+### Monitor a Training Run
+
+```powershell
+C:\Users\yajie\env_isaaclab\Scripts\python.exe .\scripts\tools\monitor_ladder_mob_run.py `
+  --run-dir "C:\Users\yajie\robot_climb_ladder_issac\ladder_climb_lab\logs\rsl_rl\ladder_mob_go2_paper_teacher_generated_ladder\RUN_NAME" `
+  --interval-sec 1800 `
+  --eval-latest-on-snapshot `
+  --eval-stage paper-teacher-generated-ladder `
+  --eval-video-length 300 `
+  --eval-frame-count 6 `
+  --eval-prefix paper_teacher_generated_ladder_eval `
+  --debug-height-scan
+```
+
+### tmux Helpers
+
+The long-running training/monitor setup has used a tmux session named `ladder_mob`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command ". $PROFILE; tmux list-windows -t ladder_mob"
+powershell -ExecutionPolicy Bypass -Command ". $PROFILE; tmux attach -t ladder_mob"
+```
+
+## Important Paths
+
+Task config:
+
+```text
+source/ladder_climb_lab/ladder_climb_lab/tasks/manager_based/ladder_mob/ladder_mob_env_cfg.py
+```
+
+MDP terms:
+
+```text
+source/ladder_climb_lab/ladder_climb_lab/tasks/manager_based/ladder_mob/mdp/
+```
+
+PPO config:
+
+```text
+source/ladder_climb_lab/ladder_climb_lab/tasks/manager_based/ladder_mob/agents/rsl_rl_ppo_cfg.py
+```
+
+Custom teacher model:
+
+```text
+source/ladder_climb_lab/ladder_climb_lab/tasks/manager_based/ladder_mob/models.py
+```
+
+Generated eval videos:
+
+```text
+C:\Users\yajie\robot_climb_ladder_issac\outputs\ladder_mob_eval_videos
+```
