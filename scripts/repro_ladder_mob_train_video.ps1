@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("approach", "mount", "partial", "full", "teacher-mount", "teacher-full", "teacher-top-goal", "teacher-top-goal-easy", "teacher-top-goal-ramp", "paper-teacher-ramp", "paper-teacher-easy", "paper-teacher-generated-ladder")]
+    [ValidateSet("approach", "mount", "partial", "full", "teacher-mount", "teacher-full", "teacher-top-goal", "teacher-top-goal-easy", "teacher-top-goal-ramp", "paper-teacher-ramp", "paper-teacher-easy", "paper-teacher-generated-ladder", "paper-teacher-generated-ladder-lidar")]
     [string]$Stage = "paper-teacher-ramp",
 
     [int]$NumEnvs = 16,

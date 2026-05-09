@@ -327,6 +327,77 @@ def generated_ladder_height_scan(
     return root_pos_env[:, 2:3] - hit_z - offset
 
 
+def generated_ladder_lidar_depth_semantic_scan(
+    env: ManagerBasedRLEnv,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    scan_size: tuple[float, float] = (2.0, 1.0),
+    scan_center_x: float = 0.0,
+    scan_center_y: float = 0.0,
+    resolution: float = 0.05,
+    sensor_offset_b: tuple[float, float, float] = (0.25, 0.0, 0.12),
+    max_depth: float = 5.0,
+    ladder_base_x: float = 0.9,
+    ladder_center_y: float = 0.0,
+    ladder_inclination_deg: float = 50.0,
+    support_s_min: float = -0.15,
+    support_length: float = 3.3,
+    support_width: float = 0.9,
+    support_surface_ladder_x: float = -0.03,
+    rail_thickness: float = 0.06,
+    platform_length: float = 1.0,
+    platform_width_margin: float = 0.28,
+    platform_height: float = 0.22,
+    platform_goal_margin: float = 0.38,
+) -> torch.Tensor:
+    """Flattened two-channel generated-ladder scan: depth then semantic mask.
+
+    Conceptually this is a ``[H, W, 2]`` scan centered on a body-mounted
+    sensor. The first flattened channel is distance from the sensor origin to
+    the first analytic terrain hit. The second channel is semantic class:
+    ``0`` undefined/out of range, ``1`` floor, ``2`` ladder/platform.
+    """
+    del support_surface_ladder_x
+    sample_x, sample_y = _height_scan_sample_xy(
+        env,
+        asset_cfg,
+        scan_size,
+        scan_center_x,
+        scan_center_y,
+        resolution,
+    )
+    hit_z, semantic = _generated_ladder_hit_z_and_semantic_from_xy(
+        env,
+        sample_x,
+        sample_y,
+        ladder_base_x=ladder_base_x,
+        ladder_center_y=ladder_center_y,
+        ladder_inclination_deg=ladder_inclination_deg,
+        support_s_min=support_s_min,
+        support_length=support_length,
+        support_width=support_width,
+        rail_thickness=rail_thickness,
+        platform_length=platform_length,
+        platform_width_margin=platform_width_margin,
+        platform_height=platform_height,
+        platform_goal_margin=platform_goal_margin,
+    )
+
+    asset: Articulation = env.scene[asset_cfg.name]
+    root_pos_w = wp.to_torch(asset.data.root_pos_w)
+    root_quat_w = wp.to_torch(asset.data.root_quat_w)
+    sensor_offset = torch.tensor(sensor_offset_b, device=env.device, dtype=root_pos_w.dtype).repeat(env.num_envs, 1)
+    sensor_pos_w = root_pos_w + math_utils.quat_apply(root_quat_w, sensor_offset)
+    sample_z_w = hit_z + env.scene.env_origins[:, 2:3]
+    sample_x_w = sample_x + env.scene.env_origins[:, 0:1]
+    sample_y_w = sample_y + env.scene.env_origins[:, 1:2]
+    hit_points_w = torch.stack((sample_x_w, sample_y_w, sample_z_w), dim=-1)
+    depth = torch.linalg.norm(hit_points_w - sensor_pos_w[:, None, :], dim=-1)
+    valid = depth <= max_depth
+    depth = torch.where(valid, depth.clamp(max=max_depth), torch.full_like(depth, max_depth))
+    semantic = torch.where(valid, semantic, torch.zeros_like(semantic))
+    return torch.cat((depth, semantic), dim=1)
+
+
 def generated_ladder_height_scan_points_w(
     env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
@@ -380,6 +451,58 @@ def generated_ladder_height_scan_points_w(
     return points_env + env.scene.env_origins[0:1]
 
 
+def generated_ladder_lidar_scan_points_w(
+    env: ManagerBasedRLEnv,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    scan_size: tuple[float, float] = (2.0, 1.0),
+    scan_center_x: float = 0.0,
+    scan_center_y: float = 0.0,
+    resolution: float = 0.05,
+    sensor_offset_b: tuple[float, float, float] = (0.25, 0.0, 0.12),
+    max_depth: float = 5.0,
+    ladder_base_x: float = 0.9,
+    ladder_center_y: float = 0.0,
+    ladder_inclination_deg: float = 50.0,
+    support_s_min: float = -0.15,
+    support_length: float = 3.3,
+    support_width: float = 0.9,
+    support_surface_ladder_x: float = -0.03,
+    rail_thickness: float = 0.06,
+    platform_length: float = 1.0,
+    platform_width_margin: float = 0.28,
+    platform_height: float = 0.22,
+    platform_goal_margin: float = 0.38,
+) -> torch.Tensor:
+    """First-env generated-ladder LiDAR-style scan hit points in world frame."""
+    del sensor_offset_b, support_surface_ladder_x
+    sample_x, sample_y = _height_scan_sample_xy(
+        env,
+        asset_cfg,
+        scan_size,
+        scan_center_x,
+        scan_center_y,
+        resolution,
+    )
+    hit_z, _ = _generated_ladder_hit_z_and_semantic_from_xy(
+        env,
+        sample_x,
+        sample_y,
+        ladder_base_x=ladder_base_x,
+        ladder_center_y=ladder_center_y,
+        ladder_inclination_deg=ladder_inclination_deg,
+        support_s_min=support_s_min,
+        support_length=support_length,
+        support_width=support_width,
+        rail_thickness=rail_thickness,
+        platform_length=platform_length,
+        platform_width_margin=platform_width_margin,
+        platform_height=platform_height,
+        platform_goal_margin=platform_goal_margin,
+    )
+    points_env = torch.stack((sample_x[0], sample_y[0], hit_z[0]), dim=1)
+    return points_env + env.scene.env_origins[0:1]
+
+
 def generated_ladder_height_scan_hit_z(
     env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg,
@@ -410,6 +533,43 @@ def generated_ladder_height_scan_hit_z(
         scan_center_y,
         resolution,
     )
+    hit_z, _ = _generated_ladder_hit_z_and_semantic_from_xy(
+        env,
+        sample_x,
+        sample_y,
+        ladder_base_x=ladder_base_x,
+        ladder_center_y=ladder_center_y,
+        ladder_inclination_deg=ladder_inclination_deg,
+        support_s_min=support_s_min,
+        support_length=support_length,
+        support_width=support_width,
+        rail_thickness=rail_thickness,
+        platform_length=platform_length,
+        platform_width_margin=platform_width_margin,
+        platform_height=platform_height,
+        platform_goal_margin=platform_goal_margin,
+    )
+    return hit_z
+
+
+def _generated_ladder_hit_z_and_semantic_from_xy(
+    env: ManagerBasedRLEnv,
+    sample_x: torch.Tensor,
+    sample_y: torch.Tensor,
+    *,
+    ladder_base_x: float,
+    ladder_center_y: float,
+    ladder_inclination_deg: float,
+    support_s_min: float,
+    support_length: float,
+    support_width: float,
+    rail_thickness: float,
+    platform_length: float,
+    platform_width_margin: float,
+    platform_height: float,
+    platform_goal_margin: float,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Analytic vertical hits and semantic class for generated ladder terrain."""
     geometry = resolve_ladder_geometry(
         env,
         ladder_base_x,
@@ -466,7 +626,9 @@ def generated_ladder_height_scan_hit_z(
     hit_z = torch.where(on_rail, torch.maximum(hit_z, rail_z), hit_z)
     hit_z = torch.where(on_rung, torch.maximum(hit_z, rung_z), hit_z)
     hit_z = torch.where(on_platform, torch.maximum(hit_z, platform_z), hit_z)
-    return hit_z
+    ladder_hit = on_rail | on_rung | on_platform
+    semantic = torch.where(ladder_hit, torch.full_like(hit_z, 2.0), torch.ones_like(hit_z))
+    return hit_z, semantic
 
 
 def _height_scan_sample_xy(

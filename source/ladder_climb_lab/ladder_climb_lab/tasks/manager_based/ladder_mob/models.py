@@ -221,6 +221,12 @@ class LadderTeacherEncoderModel(nn.Module):
         return active_obs_groups, group_dims, obs_dim
 
 
+class LadderTeacherLidarEncoderModel(LadderTeacherEncoderModel):
+    """Teacher encoder variant for the 5 cm two-channel LiDAR-style scan."""
+
+    height_scan_dim: int = 41 * 21 * 2
+
+
 class _FlatExportWrapper(nn.Module):
     def __init__(self, model: LadderTeacherEncoderModel) -> None:
         super().__init__()

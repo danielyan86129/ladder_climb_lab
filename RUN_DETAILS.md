@@ -4,7 +4,7 @@ This file contains operational details for local runs. The top-level README keep
 
 ## Current Active Run
 
-Current run name:
+Previous generated-ladder run name:
 
 ```text
 genlad_forwardtarget_bodycontact050_from6650
@@ -17,6 +17,35 @@ Key changes in this run:
 - kept body/base/low-base contact diagnostics as metrics.
 
 Early metrics improved, but later training regressed toward low curriculum levels and zero success. This suggests the body-contact termination may be too punitive for messy but useful ladder contact.
+
+## LiDAR-Style Depth + Semantic Branch
+
+New stage name:
+
+```text
+paper-teacher-generated-ladder-lidar
+```
+
+Task IDs:
+
+```text
+Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-v0
+Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-Play-v0
+```
+
+Experiment directory:
+
+```text
+logs\rsl_rl\ladder_mob_go2_paper_teacher_generated_ladder_lidar
+```
+
+Observation change:
+
+- replaces the generated-ladder 10 cm height map with a 5 cm scan;
+- scan footprint is `2.0m x 1.0m`, so the grid is `41 x 21`;
+- first channel is depth from a body-mounted sensor to the analytic first hit point;
+- second channel is semantic class: `0 = undefined`, `1 = floor`, `2 = ladder/platform`;
+- the two channels are flattened as `41 * 21 * 2 = 1722` scan values before IMU and goal inputs.
 
 ## Common Commands
 
@@ -49,6 +78,20 @@ The stage name still uses `paper-teacher-generated-ladder` for compatibility wit
   -Checkpoint "C:\path\to\checkpoint.pt" `
   -MaxIterations 15000 `
   -NumEnvs 4096 `
+  -NoVideo
+```
+
+### Train LiDAR/Semantic Generated-Ladder Teacher
+
+This branch changes the teacher observation size, so do not resume from older generated-ladder checkpoints unless the checkpoint was trained with this same LiDAR/semantic model.
+
+```powershell
+.\scripts\train_ladder_mob_stage.ps1 `
+  -Stage paper-teacher-generated-ladder-lidar `
+  -RunName genlad_lidar_depth_semantic_v1_scratch `
+  -MaxIterations 15000 `
+  -NumEnvs 4096 `
+  -NoResume `
   -NoVideo
 ```
 

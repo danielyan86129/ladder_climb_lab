@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("approach", "mount", "partial", "full", "teacher-mount", "teacher-full", "teacher-top-goal", "teacher-top-goal-easy", "teacher-top-goal-ramp", "paper-teacher-ramp", "paper-teacher-easy", "paper-teacher-generated-ladder")]
+    [ValidateSet("approach", "mount", "partial", "full", "teacher-mount", "teacher-full", "teacher-top-goal", "teacher-top-goal-easy", "teacher-top-goal-ramp", "paper-teacher-ramp", "paper-teacher-easy", "paper-teacher-generated-ladder", "paper-teacher-generated-ladder-lidar")]
     [string]$Stage,
 
     [Parameter(Mandatory = $true)]
@@ -50,6 +50,7 @@ $taskByStage = @{
     "paper-teacher-ramp" = "Isaac-Ladder-Paper-Teacher-Ramp-Unitree-Go2-v0"
     "paper-teacher-easy" = "Isaac-Ladder-Paper-Teacher-Easy-Unitree-Go2-v0"
     "paper-teacher-generated-ladder" = "Isaac-Ladder-Paper-Teacher-Generated-Ladder-Unitree-Go2-v0"
+    "paper-teacher-generated-ladder-lidar" = "Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-v0"
 }
 
 $argsList = @(

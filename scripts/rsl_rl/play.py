@@ -102,6 +102,12 @@ def _procedural_height_scan_points_w(env) -> torch.Tensor | None:
     try:
         term_cfg = env.cfg.observations.teacher.height_scan
         func_name = getattr(term_cfg.func, "__name__", str(term_cfg.func))
+        if "generated_ladder_lidar_depth_semantic_scan" in func_name:
+            from ladder_climb_lab.tasks.manager_based.ladder_mob.mdp.observations import (
+                generated_ladder_lidar_scan_points_w,
+            )
+
+            return generated_ladder_lidar_scan_points_w(env, **dict(term_cfg.params))
         if "generated_ladder_height_scan" in func_name:
             from ladder_climb_lab.tasks.manager_based.ladder_mob.mdp.observations import (
                 generated_ladder_height_scan_points_w,

@@ -1512,6 +1512,20 @@ class LadderMoBPaperTeacherGeneratedLadderGo2EnvCfg(LadderMoBPaperTeacherEasyGo2
 
 
 @configclass
+class LadderMoBPaperTeacherGeneratedLadderLidarGo2EnvCfg(LadderMoBPaperTeacherGeneratedLadderGo2EnvCfg):
+    """Robust Ladder Climbing teacher with 5 cm depth + semantic scan input."""
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.observations.teacher.height_scan.func = mdp.generated_ladder_lidar_depth_semantic_scan
+        self.observations.teacher.height_scan.params["resolution"] = 0.05
+        self.observations.teacher.height_scan.params["sensor_offset_b"] = (0.25, 0.0, 0.12)
+        self.observations.teacher.height_scan.params["max_depth"] = 5.0
+        self.observations.teacher.height_scan.clip = (0.0, 5.0)
+
+
+@configclass
 class LadderMoBPaperTeacherEasyGo2EnvCfg_PLAY(LadderMoBPaperTeacherEasyGo2EnvCfg):
     def __post_init__(self):
         super().__post_init__()
@@ -1523,6 +1537,35 @@ class LadderMoBPaperTeacherEasyGo2EnvCfg_PLAY(LadderMoBPaperTeacherEasyGo2EnvCfg
 
 @configclass
 class LadderMoBPaperTeacherGeneratedLadderGo2EnvCfg_PLAY(LadderMoBPaperTeacherGeneratedLadderGo2EnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+        apply_play_settings(self)
+        terrain_generator = LADDER_GENERATED_TERRAIN_CFG.copy()
+        terrain_generator.num_rows = 1
+        terrain_generator.num_cols = 1
+        terrain_generator.curriculum = False
+        terrain_generator.difficulty_range = (0.0, 0.08)
+        self.scene.terrain.terrain_generator = terrain_generator
+        self.scene.terrain.max_init_terrain_level = None
+        for event_cfg in iter_event_cfgs(self.events):
+            if getattr(event_cfg, "reset_base", None) is not None:
+                event_cfg.reset_base.params["support_probability"] = 0.0
+                event_cfg.reset_base.params["replay_probability"] = 0.0
+                event_cfg.reset_base.params["ground_pose_range"] = {
+                    "x": (-0.78, -0.64),
+                    "y": (-0.04, 0.04),
+                    "z": (0.0, 0.0),
+                    "roll": (0.0, 0.0),
+                    "pitch": (0.0, 0.0),
+                    "yaw": (-0.08, 0.08),
+                }
+        self.scene.height_scanner.debug_vis = False
+        self.viewer.eye = (-2.8, -1.9, 1.15)
+        self.viewer.lookat = (0.15, 0.0, 0.38)
+
+
+@configclass
+class LadderMoBPaperTeacherGeneratedLadderLidarGo2EnvCfg_PLAY(LadderMoBPaperTeacherGeneratedLadderLidarGo2EnvCfg):
     def __post_init__(self):
         super().__post_init__()
         apply_play_settings(self)

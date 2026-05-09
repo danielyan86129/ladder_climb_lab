@@ -194,3 +194,27 @@ class LadderMoBPaperTeacherGeneratedLadderGo2PPORunnerCfg(LadderMoBTeacherGo2PPO
 
     max_iterations = 10000
     experiment_name = "ladder_mob_go2_paper_teacher_generated_ladder"
+
+
+@configclass
+class LadderMoBPaperTeacherGeneratedLadderLidarGo2PPORunnerCfg(LadderMoBPaperTeacherGeneratedLadderGo2PPORunnerCfg):
+    """Robust Ladder Climbing teacher PPO with 5 cm depth + semantic scan."""
+
+    max_iterations = 15000
+    experiment_name = "ladder_mob_go2_paper_teacher_generated_ladder_lidar"
+    actor = RslRlMLPModelCfg(
+        class_name="ladder_climb_lab.tasks.manager_based.ladder_mob.models:LadderTeacherLidarEncoderModel",
+        hidden_dims=[512, 256, 128],
+        activation="elu",
+        obs_normalization=False,
+        stochastic=True,
+        init_noise_std=1.0,
+        noise_std_type="scalar",
+    )
+    critic = RslRlMLPModelCfg(
+        class_name="ladder_climb_lab.tasks.manager_based.ladder_mob.models:LadderTeacherLidarEncoderModel",
+        hidden_dims=[512, 256, 128],
+        activation="elu",
+        obs_normalization=False,
+        stochastic=False,
+    )

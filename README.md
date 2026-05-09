@@ -47,9 +47,9 @@ This line is still ongoing. So far it shows approach and base interaction, but h
 
 Operational commands, current run notes, checkpoints, monitor commands, and important local paths are kept in [RUN_DETAILS.md](RUN_DETAILS.md). The README intentionally stays at the experiment-design level.
 
-## Next Branch: LiDAR-Style Scan
+## Active Branch: LiDAR-Style Scan
 
-The next planned branch replaces the yaw-stabilized height map with a LiDAR-style input:
+The active branch replaces the yaw-stabilized height map with a LiDAR-style input:
 
 - depth is the distance from a body-mounted sensor to the first hit point;
 - resolution increases from `10cm` to `5cm`;

@@ -255,3 +255,31 @@ gym.register(
         ),
     },
 )
+
+gym.register(
+    id="Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": (
+            f"{__name__}.ladder_mob_env_cfg:LadderMoBPaperTeacherGeneratedLadderLidarGo2EnvCfg"
+        ),
+        "rsl_rl_cfg_entry_point": (
+            f"{agents.__name__}.rsl_rl_ppo_cfg:LadderMoBPaperTeacherGeneratedLadderLidarGo2PPORunnerCfg"
+        ),
+    },
+)
+
+gym.register(
+    id="Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-Play-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": (
+            f"{__name__}.ladder_mob_env_cfg:LadderMoBPaperTeacherGeneratedLadderLidarGo2EnvCfg_PLAY"
+        ),
+        "rsl_rl_cfg_entry_point": (
+            f"{agents.__name__}.rsl_rl_ppo_cfg:LadderMoBPaperTeacherGeneratedLadderLidarGo2PPORunnerCfg"
+        ),
+    },
+)
