@@ -61,6 +61,19 @@ Use the Isaac Lab Python environment:
 C:\Users\yajie\env_isaaclab\Scripts\python.exe
 ```
 
+## Recent Important Tasks
+
+Use the `Stage` value with `scripts\train_ladder_mob_stage.ps1` and `scripts\play_ladder_mob_checkpoint.ps1`. Use the Isaac task ID directly with `scripts\rsl_rl\train.py`, `scripts\rsl_rl\play.py`, or other Isaac Lab tooling.
+
+| Purpose | Script `-Stage` | Train task ID | Play task ID | Experiment directory |
+| --- | --- | --- | --- | --- |
+| Current LiDAR depth + semantic generated-ladder teacher | `paper-teacher-generated-ladder-lidar` | `Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-v0` | `Isaac-Ladder-Paper-Teacher-Generated-Ladder-Lidar-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_paper_teacher_generated_ladder_lidar` |
+| Generated physical ladder teacher before LiDAR branch | `paper-teacher-generated-ladder` | `Isaac-Ladder-Paper-Teacher-Generated-Ladder-Unitree-Go2-v0` | `Isaac-Ladder-Paper-Teacher-Generated-Ladder-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_paper_teacher_generated_ladder` |
+| Ramp/support-board teacher that first showed strong climbing | `paper-teacher-ramp` | `Isaac-Ladder-Paper-Teacher-Ramp-Unitree-Go2-v0` | `Isaac-Ladder-Paper-Teacher-Ramp-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_paper_teacher_ramp` |
+| Easy real-ladder/support curriculum teacher | `paper-teacher-easy` | `Isaac-Ladder-Paper-Teacher-Easy-Unitree-Go2-v0` | `Isaac-Ladder-Paper-Teacher-Easy-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_paper_teacher_easy` |
+| Earlier top-goal ramp teacher | `teacher-top-goal-ramp` | `Isaac-Ladder-MoB-Teacher-Top-Goal-Ramp-Unitree-Go2-v0` | `Isaac-Ladder-MoB-Teacher-Top-Goal-Ramp-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_teacher_top_goal_ramp` |
+| Earlier staged approach policy | `approach` | `Isaac-Ladder-MoB-Approach-Unitree-Go2-v0` | `Isaac-Ladder-MoB-Approach-Unitree-Go2-Play-v0` | `logs\rsl_rl\ladder_mob_go2_approach` |
+
 ### List Tasks
 
 ```powershell
